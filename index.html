@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>General Components</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./icons/icon-192.webp" sizes="192x192" type="image/webp" />
+    <link rel="apple-touch-icon" href="./icons/icon-512.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="toastHost" class="toasts" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <img class="brandIcon" src="./icons/icon-192.webp" alt="" width="32" height="32" />
+        <div>
+          <div class="brandTitle">General Components</div>
+          <div class="brandSubtitle muted small">Heater controller</div>
+        </div>
+      </div>
+
+      <div class="topbarActions">
+        <button id="install" class="primary" hidden>Install</button>
+        <div class="statusPill" title="Connection status">
+          <div class="dot" id="statusDot"></div>
+          <div>
+            <div id="statusText">Disconnected</div>
+            <div class="muted small mono" id="deviceText"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="compatBanner" class="banner" hidden></section>
+
+      <section class="card">
+        <h2>Connect</h2>
+        <div class="row wrap">
+          <button id="connect" class="primary">Connect</button>
+          <button id="disconnect" class="danger" disabled>Disconnect</button>
+          <button id="refreshKnown" class="ghost" hidden>Refresh</button>
+          <label class="field inline">
+            <input id="autoPoll" type="checkbox" />
+            <span>Live update</span>
+          </label>
+          <div class="muted small">
+            Requires Chrome/Edge with Web Bluetooth (Android + desktop). iOS browsers can’t connect to BLE.
+          </div>
+        </div>
+
+        <div id="knownDevices" class="known" hidden>
+          <div class="knownHeader">
+            <div class="muted small">Previously allowed devices</div>
+          </div>
+          <div id="knownList" class="knownList"></div>
+        </div>
+
+        <details class="advanced" id="advanced">
+          <summary>Advanced</summary>
+          <div class="row wrap">
+            <label class="field">
+              <span>BLE profile</span>
+              <select id="profile">
+                <option value="auto">auto (recommended)</option>
+                <option value="prod">prod (fff0/fff1/fff2)</option>
+                <option value="develop">develop (ffe0/ffe1/ffe1)</option>
+                <option value="custom">custom</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Battery voltage</span>
+              <select id="batteryVoltageMode">
+                <option value="raw5">spec (raw/5)</option>
+                <option value="raw5p1">+0.2 V offset ((raw+1)/5)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Controls</span>
+              <select id="controlSet">
+                <option value="auto">auto (detected)</option>
+                <option value="bison">Bison</option>
+                <option value="walrus">Walrus</option>
+              </select>
+            </label>
+
+            <div class="field grow">
+              <span>GATT UUIDs</span>
+              <div class="mono small" id="uuids"></div>
+            </div>
+          </div>
+
+          <div class="row wrap" id="customUuids" hidden>
+            <label class="field grow">
+              <span>Service UUID</span>
+              <input id="customServiceUuid" placeholder="0000fff0-0000-1000-8000-00805f9b34fb" />
+            </label>
+            <label class="field grow">
+              <span>Notify/Read characteristic UUID</span>
+              <input id="customNotifyUuid" placeholder="0000fff1-0000-1000-8000-00805f9b34fb" />
+            </label>
+            <label class="field grow">
+              <span>Write characteristic UUID</span>
+              <input id="customWriteUuid" placeholder="0000fff2-0000-1000-8000-00805f9b34fb" />
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" id="dashboard" hidden>
+        <div class="cardHeader">
+          <h2>Dashboard</h2>
+          <div class="muted small" id="productHint">—</div>
+        </div>
+
+        <div class="grid">
+          <div class="panel">
+            <h3>Device</h3>
+            <div class="kv">
+              <div class="k">Name</div>
+              <div class="v mono" id="deviceName">—</div>
+              <div class="k">Serial</div>
+              <div class="v mono" id="deviceSerial">—</div>
+              <div class="k">Versions</div>
+              <div class="v mono" id="deviceVersions">—</div>
+              <div class="k">Connected</div>
+              <div class="v mono" id="deviceConnectedFor">00:00:00</div>
+              <div class="k">Runtime hours</div>
+              <div class="v mono" id="deviceRuntimeHours">—</div>
+              <div class="k">Runtime minutes</div>
+              <div class="v mono" id="deviceRuntimeMinutes">—</div>
+              <div class="k">Ignition times</div>
+              <div class="v mono" id="deviceIgnitions">—</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Status</h3>
+            <div class="kv">
+              <div class="k" id="statusModeLabel">Mode</div>
+              <div class="v mono" id="statusMode">—</div>
+              <div class="k" id="statusHostLabel">Host state</div>
+              <div class="v mono" id="statusHost">—</div>
+              <div class="k" id="statusTempLabel">Setpoint</div>
+              <div class="v mono" id="statusTemp">—</div>
+              <div class="k" id="statusLevelLabel">Level</div>
+              <div class="v mono" id="statusLevel">—</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Sensors</h3>
+            <div class="kv">
+              <div class="k" id="sensorInletLabel">Inlet</div>
+              <div class="v mono" id="sensorInlet">—</div>
+              <div class="k" id="sensorAmbientLabel">Ambient</div>
+              <div class="v mono" id="sensorAmbient">—</div>
+              <div class="k" id="sensorHousingLabel">Housing</div>
+              <div class="v mono" id="sensorHousing">—</div>
+              <div class="k" id="sensorVoltageLabel">Battery (V)</div>
+              <div class="v mono" id="sensorVoltage">—</div>
+              <div class="k" id="sensorGlowLabel">Glow</div>
+              <div class="v mono" id="sensorGlow">—</div>
+              <div class="k" id="sensorPumpLabel">Pump period</div>
+              <div class="v mono" id="sensorPump">—</div>
+              <div class="k" id="sensorFanLabel">Fan (rpm)</div>
+              <div class="v mono" id="sensorFan">—</div>
+              <div class="k" id="sensorFaultLabel">Fault</div>
+              <div class="v mono" id="sensorFault">—</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Fault Codes</h3>
+            <div class="kv">
+              <div class="k">Current</div>
+              <div class="v mono" id="faultCurrent">—</div>
+            </div>
+            <div class="row wrap">
+              <button id="readFaults" class="ghost" disabled>Read fault codes</button>
+              <button id="clearFaults" class="danger" disabled>Clear fault codes</button>
+            </div>
+            <div id="faultList" class="faultList"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Logging</h3>
+            <div class="row wrap">
+              <label class="field">
+                <span>Hours</span>
+                <input id="logHours" type="number" min="0" max="24" step="1" value="0" />
+              </label>
+              <label class="field">
+                <span>Minutes</span>
+                <input id="logMinutes" type="number" min="0" max="59" step="1" value="10" />
+              </label>
+              <button id="startLog" class="primary" disabled>Start</button>
+              <button id="stopLog" class="danger" disabled>Stop</button>
+              <button id="downloadLog" class="ghost" disabled>Download CSV</button>
+            </div>
+            <div class="kv">
+              <div class="k">Status</div>
+              <div class="v mono" id="logStatus">Idle</div>
+              <div class="k">Progress</div>
+              <div class="v mono" id="logProgressText">—</div>
+              <div class="k">Samples</div>
+              <div class="v mono" id="logSamples">0</div>
+            </div>
+            <progress id="logProgress" class="progress" value="0" max="100"></progress>
+            <div class="muted small">Logs sensors every 2 seconds while running.</div>
+          </div>
+
+          <div class="panel">
+            <h3>Controls</h3>
+            <div class="row wrap">
+              <button id="cmdOff" class="danger" disabled>Shutdown</button>
+            </div>
+            <div id="controlsHint" class="muted small">Connect to a heater to unlock controls.</div>
+            <div class="row wrap" id="setpointControls" hidden>
+              <label class="field">
+                <span>Setpoint temperature</span>
+                <input id="setpointTemp" type="number" min="0" max="90" step="1" value="20" />
+              </label>
+              <button id="cmdSetpoint" disabled>Apply setpoint</button>
+            </div>
+
+            <hr class="sep" id="controlsSeparator" hidden />
+
+            <div class="row wrap" id="bisonControls" hidden>
+              <label class="field grow">
+                <span>Warm-air level (Bison)</span>
+                <input id="warmAirLevel" type="range" min="1" max="7" value="4" />
+              </label>
+              <div class="muted small">Selected: <span class="mono" id="warmAirLevelText">4</span></div>
+              <button id="cmdWarmAir" disabled>Apply warm-air</button>
+            </div>
+
+            <div class="row wrap" id="walrusControls" hidden>
+              <label class="field">
+                <span>Water temperature (Walrus)</span>
+                <input id="walrusTemp" type="number" min="0" max="95" step="1" value="87" />
+              </label>
+              <label class="field">
+                <span>Power level (Walrus)</span>
+                <input id="walrusPower" type="number" min="1" max="7" step="1" value="1" />
+              </label>
+              <button id="cmdWalrus" disabled>Apply walrus</button>
+            </div>
+
+            <div class="row wrap" id="fanControls" hidden>
+              <label class="field grow">
+                <span>Fan level</span>
+                <input id="fanLevel" type="range" min="1" max="7" value="4" />
+              </label>
+              <div class="muted small">Selected: <span class="mono" id="fanLevelText">4</span></div>
+              <button id="cmdFan" disabled>Apply fan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <details class="card" id="diagnostics">
+        <summary>Diagnostics</summary>
+        <div class="row wrap">
+          <button id="handshake" disabled>Handshake</button>
+          <button id="serial" disabled>Get serial</button>
+          <button id="queryWorking" disabled>Query working params</button>
+          <button id="readSensors" disabled>Read sensors</button>
+        </div>
+        <div class="grid">
+          <div class="panel">
+            <h3>Handshake</h3>
+            <pre id="handshakeOut" class="pre muted">—</pre>
+          </div>
+          <div class="panel">
+            <h3>Working params</h3>
+            <pre id="workingOut" class="pre muted">—</pre>
+          </div>
+          <div class="panel">
+            <h3>Sensors</h3>
+            <pre id="sensorsOut" class="pre muted">—</pre>
+          </div>
+          <div class="panel">
+            <h3>Transport log</h3>
+            <pre id="logOut" class="pre muted">—</pre>
+          </div>
+        </div>
+      </details>
+
+      <footer class="footer muted small">© General Components</footer>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
